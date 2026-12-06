@@ -132,8 +132,6 @@
     <div class="stat cd hide" id="g-cd-wrap" title="Tiempo restante">⏳ <span id="g-cd">0:00</span></div>
     <div class="spacer"></div>
     <button class="icon" id="btn-flagmode" title="Modo bandera">⛏</button>
-    <button class="icon" id="btn-zoom-out" title="Alejar">−</button>
-    <button class="icon" id="btn-zoom-in" title="Acercar">+</button>
     <button class="icon" id="btn-max" title="Maximizar">⛶</button>
   </header>
   <div id="g-players" class="g-players hide"></div>
@@ -147,6 +145,9 @@
     <div id="pause-overlay" class="overlay hide"><div>⏸<br>Pausa</div></div>
   </div>
   <div class="game-foot">
+    <button class="icon" id="btn-sound" title="Sonido">🔊</button>
+    <button class="icon" id="btn-zoom-out" title="Alejar">−</button>
+    <button class="icon" id="btn-zoom-in" title="Acercar">+</button>
     <div id="g-msg" class="g-msg"></div>
     <button id="btn-surrender" class="danger hide">🏳 Rendirse</button>
     <button id="btn-single-again" class="hide">↻ Otra vez</button>
@@ -189,6 +190,7 @@
 <div id="modal" class="modal hide"><div class="modal-box"><div id="modal-text"></div><div id="modal-btns"></div></div></div>
 
 <script src="engine.js"></script>
+<script src="sfx.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

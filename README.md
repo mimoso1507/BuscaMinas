@@ -44,6 +44,8 @@ Los resultados se guardan en el teléfono del anfitrión y en el navegador de ca
 
 En el navegador, **📲 Instalar** crea un acceso directo en la pantalla de inicio (en Android: menú ⋮ → *Agregar a la pantalla principal*; en iPhone: Compartir → *Agregar a inicio*). Con un puerto fijo el acceso directo sigue sirviendo mientras la IP del anfitrión no cambie.
 
+**🔊 Sonidos**: descubrir, cascada, bandera, explosión, victoria, inicio, pausa, cuenta regresiva (últimos 10 s) y aviso cuando otro jugador termina. Se pueden silenciar con 🔊/🔇.
+
 **🎨 Temas**: 16 temas de colores con textura de fondo (Clásico, Gris retro, Bosque, Océano, Atardecer, Neón, Dulce, Madera, Desierto, Hielo, Lava, Espacio, Menta, Cuaderno, Terminal, Uva). Cada dispositivo guarda el suyo.
 
 En el navegador, **⛶ Maximizar** pone pantalla completa y oculta todo lo que no es el juego (⤡ para salir).
