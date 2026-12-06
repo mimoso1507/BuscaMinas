@@ -22,6 +22,7 @@ Elige filas × columnas y minas (o Fácil / Medio / Difícil). Se guardan récor
 
 ### Multijugador
 1. El anfitrión abre **Multijugador (anfitrión)**. La app muestra `IP:PUERTO` (y `buscaminas.local:PUERTO`).
+   El anfitrión puede escribir otro **puerto** (1024–65535) y la app recuerda el último que eligió.
 2. Los demás, en la **misma red Wi-Fi**, abren esa dirección en el navegador (`http://IP:PUERTO`), escriben su nombre y se unen.
    - `buscaminas.local` funciona en iPhone, Mac, Windows y Linux; en Android usa la IP.
    - También sirve si el anfitrión comparte datos como *punto de acceso* y los demás se conectan a él.
@@ -40,6 +41,12 @@ Elige filas × columnas y minas (o Fácil / Medio / Difícil). Se guardan récor
 
 **Ranking**: primero los que ganaron, ordenados por menor tiempo; después el resto por porcentaje del tablero descubierto.
 Los resultados se guardan en el teléfono del anfitrión y en el navegador de cada jugador (pestaña *Puntajes*).
+
+En el navegador, **📲 Instalar** crea un acceso directo en la pantalla de inicio (en Android: menú ⋮ → *Agregar a la pantalla principal*; en iPhone: Compartir → *Agregar a inicio*). Con un puerto fijo el acceso directo sigue sirviendo mientras la IP del anfitrión no cambie.
+
+**🔊 Sonidos**: descubrir, cascada, bandera, explosión, victoria, inicio, pausa, cuenta regresiva (últimos 10 s) y aviso cuando otro jugador termina. Se pueden silenciar con 🔊/🔇.
+
+**🎨 Temas**: 16 temas de colores con textura de fondo (Clásico, Gris retro, Bosque, Océano, Atardecer, Neón, Dulce, Madera, Desierto, Hielo, Lava, Espacio, Menta, Cuaderno, Terminal, Uva). Cada dispositivo guarda el suyo.
 
 En el navegador, **⛶ Maximizar** pone pantalla completa y oculta todo lo que no es el juego (⤡ para salir).
 

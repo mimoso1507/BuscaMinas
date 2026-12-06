@@ -118,14 +118,26 @@ public class MainActivity extends Activity {
 
     /** Puente JavaScript ⇄ Android, disponible en la página como window.BM */
     private class Bridge {
+        /**
+         * Abre la sala en el puerto pedido. exact=false: si está ocupado usa el siguiente libre.
+         * exact=true (cambio de puerto): si está ocupado devuelve error y deja la sala como estaba.
+         */
         @JavascriptInterface
-        public String startServer() {
+        public String startServer(int port, boolean exact) {
             JSONObject o = new JSONObject();
             try {
                 synchronized (MainActivity.this) {
+                    if (port < 1024 || port > 65535) throw new IllegalArgumentException("Puerto inválido (1024-65535)");
+                    if (server != null && server.getPort() != port) {
+                        // Cambiar de puerto: primero abrir el nuevo; si falla se conserva el actual.
+                        GameServer gs = new GameServer(path -> getAssets().open(path));
+                        gs.start(port, exact);
+                        server.stop();
+                        server = gs;
+                    }
                     if (server == null) {
                         GameServer gs = new GameServer(path -> getAssets().open(path));
-                        gs.start(GameServer.DEFAULT_PORT);
+                        gs.start(port, exact);
                         server = gs;
                         try {
                             WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);

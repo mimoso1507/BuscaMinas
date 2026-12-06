@@ -8,8 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>BuscaMinas</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
 </head>
 <body>
 
@@ -20,6 +23,7 @@
     <button class="big" id="btn-menu-single">👤 Un jugador</button>
     <button class="big" id="btn-menu-host">👥 Multijugador (anfitrión)</button>
     <button class="big alt" id="btn-menu-scores">🏆 Puntajes</button>
+    <button class="big alt" id="btn-menu-themes">🎨 Temas</button>
     <div class="muted small" id="app-version"></div>
   </div>
 </section>
@@ -52,7 +56,11 @@
       <label>Tu nombre <input type="text" id="j-name" maxlength="20" placeholder="Escribe tu nombre" autocomplete="nickname"></label>
     </div>
     <button class="big" id="btn-join">Unirse</button>
-    <button class="alt" id="btn-join-scores">🏆 Mis puntajes</button>
+    <div class="row-gap">
+      <button class="alt" id="btn-join-scores">🏆 Puntajes</button>
+      <button class="alt" id="btn-join-themes">🎨 Temas</button>
+      <button class="alt hide" id="btn-install">📲 Instalar</button>
+    </div>
     <div class="muted small" id="join-status"></div>
   </div>
 </section>
@@ -65,6 +73,10 @@
       <div class="muted small">Los demás jugadores deben abrir en su navegador (misma red Wi-Fi):</div>
       <div id="host-addrs" class="addr"></div>
       <div class="muted small" id="host-mdns-note"></div>
+      <div class="port-row">
+        <label>Puerto <input type="number" id="h-port" min="1024" max="65535" inputmode="numeric"></label>
+        <button class="alt" id="btn-port">Cambiar puerto</button>
+      </div>
     </div>
 
     <div id="host-config" class="card hide">
@@ -120,8 +132,6 @@
     <div class="stat cd hide" id="g-cd-wrap" title="Tiempo restante">⏳ <span id="g-cd">0:00</span></div>
     <div class="spacer"></div>
     <button class="icon" id="btn-flagmode" title="Modo bandera">⛏</button>
-    <button class="icon" id="btn-zoom-out" title="Alejar">−</button>
-    <button class="icon" id="btn-zoom-in" title="Acercar">+</button>
     <button class="icon" id="btn-max" title="Maximizar">⛶</button>
   </header>
   <div id="g-players" class="g-players hide"></div>
@@ -135,6 +145,9 @@
     <div id="pause-overlay" class="overlay hide"><div>⏸<br>Pausa</div></div>
   </div>
   <div class="game-foot">
+    <button class="icon" id="btn-sound" title="Sonido">🔊</button>
+    <button class="icon" id="btn-zoom-out" title="Alejar">−</button>
+    <button class="icon" id="btn-zoom-in" title="Acercar">+</button>
     <div id="g-msg" class="g-msg"></div>
     <button id="btn-surrender" class="danger hide">🏳 Rendirse</button>
     <button id="btn-single-again" class="hide">↻ Otra vez</button>
@@ -156,6 +169,12 @@
   </div>
 </section>
 
+<!-- ======================= TEMAS ======================= -->
+<section id="scr-themes" class="screen">
+  <header class="bar"><button class="icon" data-themes-back>←</button><h2>Temas</h2></header>
+  <div class="scroll"><div id="themes-grid" class="themes-grid"></div></div>
+</section>
+
 <!-- ======================= PUNTAJES ======================= -->
 <section id="scr-scores" class="screen">
   <header class="bar"><button class="icon" data-back>←</button><h2>Puntajes</h2></header>
@@ -171,6 +190,7 @@
 <div id="modal" class="modal hide"><div class="modal-box"><div id="modal-text"></div><div id="modal-btns"></div></div></div>
 
 <script src="engine.js"></script>
+<script src="sfx.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

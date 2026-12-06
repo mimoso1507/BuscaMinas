@@ -61,9 +61,18 @@ public final class GameServer {
 
     /** Inicia el servidor buscando un puerto libre a partir de preferredPort. */
     public synchronized int start(int preferredPort) throws IOException {
+        return start(preferredPort, false);
+    }
+
+    /**
+     * Inicia el servidor. Con exact=true solo usa ese puerto (lanza IOException si está ocupado);
+     * si no, prueba los siguientes puertos libres.
+     */
+    public synchronized int start(int preferredPort, boolean exact) throws IOException {
         if (running) return serverSocket.getLocalPort();
         ServerSocket ss = null;
-        for (int p = preferredPort; p < preferredPort + 30 && ss == null; p++) {
+        int tries = exact ? 1 : 30;
+        for (int p = preferredPort; p < preferredPort + tries && p <= 65535 && ss == null; p++) {
             ServerSocket candidate = new ServerSocket();
             try {
                 candidate.setReuseAddress(true);
@@ -76,7 +85,10 @@ public final class GameServer {
                 }
             }
         }
-        if (ss == null) ss = new ServerSocket(0);
+        if (ss == null) {
+            if (exact) throw new IOException("El puerto " + preferredPort + " está ocupado");
+            ss = new ServerSocket(0);
+        }
         serverSocket = ss;
         running = true;
         final ServerSocket acceptOn = ss;

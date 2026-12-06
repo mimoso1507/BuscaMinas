@@ -1,0 +1,146 @@
+/* 16 temas: colores + textura de fondo (todo con CSS, sin imágenes). */
+
+/* 1. Clásico (predeterminado): puntos suaves */
+[data-theme="clasico"] {
+  --tex: radial-gradient(#ffffff0d 1px, transparent 1.5px);
+  --tex-size: 18px 18px;
+}
+
+/* 2. Gris retro (estilo PC antiguo) */
+[data-theme="retro"] {
+  --bg: #b9b9b9; --panel: #c6c6c6; --panel2: #d6d6d6; --line: #8a8a8a;
+  --text: #111; --muted: #444; --accent: #0a246a; --link: #0a246a; --warn: #a33a00;
+  --cell: #c0c0c0; --cell-open: #d9d9d9; --cell-radius: 0; --ok: #116b2e; --danger: #b00000;
+  --tex: linear-gradient(45deg, #0000000d 25%, transparent 25%, transparent 75%, #0000000d 75%),
+         linear-gradient(45deg, #0000000d 25%, transparent 25%, transparent 75%, #0000000d 75%);
+  --tex-size: 8px 8px; background-position: 0 0, 4px 4px;
+}
+
+/* 3. Bosque: rayas diagonales verdes */
+[data-theme="bosque"] {
+  --bg: #16291d; --panel: #1f3a29; --panel2: #2a4d37; --line: #3c6a4c;
+  --text: #e6f4ea; --muted: #a3c9ae; --accent: #3fa56a; --link: #8fe0ad;
+  --cell: #4f8a5e; --cell-open: #d8ead0; --cell-text: #1d2b1f;
+  --tex: repeating-linear-gradient(45deg, #ffffff08 0 10px, transparent 10px 22px);
+}
+
+/* 4. Océano: ondas */
+[data-theme="oceano"] {
+  --bg: #0b2a44; --panel: #0f3a5c; --panel2: #164b75; --line: #23608f;
+  --text: #e3f4ff; --muted: #9cc6e4; --accent: #1fa0d8; --link: #8bd6ff;
+  --cell: #2a7bb0; --cell-open: #cfe9f7; --cell-text: #0d2a3d;
+  --tex: radial-gradient(circle at 50% 100%, transparent 14px, #ffffff0f 15px, #ffffff0f 17px, transparent 18px);
+  --tex-size: 36px 20px;
+}
+
+/* 5. Atardecer: degradado naranja-violeta */
+[data-theme="atardecer"] {
+  --bg: #3a1d3f; --panel: #4b2450cc; --panel2: #6b3463; --line: #8a4a72;
+  --text: #fff1e6; --muted: #f0bfa8; --accent: #ff7a45; --link: #ffc39b;
+  --cell: #c4566b; --cell-open: #ffe3cf; --cell-text: #3a1d2a;
+  --tex: linear-gradient(170deg, #ff8a4c55 0%, #c04a7a44 45%, #2b1640 100%);
+  --tex-size: 100% 100%;
+}
+
+/* 6. Neón: rejilla luminosa */
+[data-theme="neon"] {
+  --bg: #07070f; --panel: #11111fdd; --panel2: #1c1c33; --line: #33335a;
+  --text: #f0f0ff; --muted: #9a9ac7; --accent: #ff2bd6; --link: #2bf0ff; --warn: #ffe12b;
+  --cell: #2c2c66; --cell-open: #0e0e1c; --cell-text: #fff;
+  --n1: #2bf0ff; --n2: #4dff7a; --n3: #ff4d6a; --n4: #b07bff; --n5: #ffb12b; --n6: #2bffd5; --n7: #fff; --n8: #aaa;
+  --tex: linear-gradient(#2bf0ff14 1px, transparent 1px), linear-gradient(90deg, #ff2bd614 1px, transparent 1px);
+  --tex-size: 28px 28px;
+}
+
+/* 7. Dulce: lunares rosados */
+[data-theme="dulce"] {
+  --bg: #ffe4ef; --panel: #ffd0e2; --panel2: #ffc0d8; --line: #f39cbf;
+  --text: #4a1630; --muted: #9a5272; --accent: #e8508a; --link: #c2185b; --warn: #c2410c; --ok: #15803d;
+  --cell: #f78fb7; --cell-open: #fff7fb; --cell-text: #4a1630;
+  --tex: radial-gradient(#ffffffaa 18%, transparent 20%), radial-gradient(#ffffffaa 18%, transparent 20%);
+  --tex-size: 30px 30px; background-position: 0 0, 15px 15px;
+}
+
+/* 8. Madera: vetas */
+[data-theme="madera"] {
+  --bg: #4a2f1b; --panel: #5c3a22; --panel2: #74492b; --line: #8e5c37;
+  --text: #fbefe1; --muted: #dcc0a2; --accent: #c9822f; --link: #f2c48d;
+  --cell: #a06a3b; --cell-open: #f0dcc0; --cell-text: #3a2412;
+  --tex: repeating-linear-gradient(90deg, #00000014 0 2px, transparent 2px 9px, #ffffff08 9px 11px, transparent 11px 23px);
+}
+
+/* 9. Desierto: arena */
+[data-theme="desierto"] {
+  --bg: #e9d3a5; --panel: #dfc28a; --panel2: #d4b276; --line: #b8925a;
+  --text: #3d2b10; --muted: #7a5b2c; --accent: #c26a1b; --link: #8a4510; --warn: #9a3412; --ok: #166534; --danger: #b91c1c;
+  --cell: #cf9f5c; --cell-open: #fbf1dc; --cell-text: #3d2b10;
+  --tex: radial-gradient(#00000012 1px, transparent 1.5px), radial-gradient(#ffffff30 1px, transparent 1.5px);
+  --tex-size: 7px 7px, 11px 11px;
+}
+
+/* 10. Hielo: cuadriculado claro */
+[data-theme="hielo"] {
+  --bg: #e6f3fb; --panel: #d2e9f7; --panel2: #bfdff2; --line: #9cc8e3;
+  --text: #0f2d44; --muted: #4c7391; --accent: #2b8fd6; --link: #1565a8; --warn: #b45309; --ok: #15803d; --danger: #c81e1e;
+  --cell: #8cc4e8; --cell-open: #ffffff; --cell-text: #0f2d44;
+  --tex: repeating-linear-gradient(45deg, #ffffff99 0 1px, transparent 1px 14px), repeating-linear-gradient(-45deg, #ffffff99 0 1px, transparent 1px 14px);
+}
+
+/* 11. Lava: brillos rojos */
+[data-theme="lava"] {
+  --bg: #1d0a06; --panel: #2e110a; --panel2: #46190d; --line: #6a2612;
+  --text: #ffe9dc; --muted: #e0a58a; --accent: #ff5a1f; --link: #ffb27a; --warn: #ffd23f;
+  --cell: #7a2410; --cell-open: #ffd9c2; --cell-text: #3a1006;
+  --tex: radial-gradient(circle at 20% 30%, #ff4a1a33 0, transparent 120px), radial-gradient(circle at 80% 70%, #ff8a1a2a 0, transparent 160px);
+  --tex-size: 100% 100%;
+}
+
+/* 12. Espacio: estrellas */
+[data-theme="espacio"] {
+  --bg: #05071a; --panel: #0d1130dd; --panel2: #171c46; --line: #2a316b;
+  --text: #e8eaff; --muted: #9da3d6; --accent: #7a5cff; --link: #b9a8ff;
+  --cell: #2b3170; --cell-open: #d9dcf5; --cell-text: #10133a;
+  --tex: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 80px, #fffc, transparent),
+         radial-gradient(1.5px 1.5px at 150px 20px, #fff, transparent), radial-gradient(1px 1px at 60px 140px, #fff9, transparent),
+         radial-gradient(2px 2px at 170px 160px, #c9bfff, transparent);
+  --tex-size: 200px 200px;
+}
+
+/* 13. Menta: tablero de ajedrez suave */
+[data-theme="menta"] {
+  --bg: #dff5ec; --panel: #c8eedf; --panel2: #b3e5d1; --line: #86cdb2;
+  --text: #0f3a2c; --muted: #3f7a64; --accent: #16a07a; --link: #0b7a5b; --warn: #b45309; --ok: #15803d; --danger: #c81e1e;
+  --cell: #6fcaa8; --cell-open: #ffffff; --cell-text: #0f3a2c;
+  --tex: conic-gradient(#ffffff66 25%, transparent 0 50%, #ffffff66 0 75%, transparent 0);
+  --tex-size: 32px 32px;
+}
+
+/* 14. Cuaderno: hoja con renglones */
+[data-theme="cuaderno"] {
+  --bg: #fbf8ef; --panel: #f1ecdc; --panel2: #e7e0c8; --line: #c9c0a2;
+  --text: #2a2a2a; --muted: #6b6457; --accent: #2f5fb3; --link: #2f5fb3; --warn: #b45309; --ok: #15803d; --danger: #c0262d;
+  --cell: #b9c7dd; --cell-open: #ffffff; --cell-text: #2a2a2a; --cell-radius: .05;
+  --tex: linear-gradient(90deg, transparent 38px, #e5484d55 38px 40px, transparent 40px), repeating-linear-gradient(#fbf8ef 0 23px, #9db7e0 23px 24px);
+  --tex-size: 100% 24px;
+}
+
+/* 15. Terminal: verde con líneas de pantalla */
+[data-theme="terminal"] {
+  --bg: #020a02; --panel: #061806; --panel2: #0b260b; --line: #145214;
+  --text: #7dff7d; --muted: #3fbf3f; --accent: #1f8f1f; --accent-text: #eaffea; --link: #a8ffa8; --warn: #e8ff4d;
+  --ok: #4dff4d; --danger: #ff5a5a;
+  --cell: #0f3a0f; --cell-open: #031203; --cell-text: #7dff7d; --cell-radius: 0;
+  --n1: #7dff7d; --n2: #c0ff4d; --n3: #ff6b6b; --n4: #4dd2ff; --n5: #ffb84d; --n6: #4dffd2; --n7: #fff; --n8: #8f8;
+  --tex: repeating-linear-gradient(#00ff0010 0 1px, transparent 1px 3px);
+  font-family: ui-monospace, "Courier New", monospace;
+}
+
+/* 16. Uva: rombos violeta */
+[data-theme="uva"] {
+  --bg: #2a1640; --panel: #361c52; --panel2: #4a2870; --line: #63388f;
+  --text: #f4eaff; --muted: #c6a8e8; --accent: #a45cff; --link: #d3b0ff;
+  --cell: #7a46b8; --cell-open: #ece0fb; --cell-text: #2a1640;
+  --tex: linear-gradient(135deg, #ffffff0c 25%, transparent 25%), linear-gradient(225deg, #ffffff0c 25%, transparent 25%),
+         linear-gradient(45deg, #ffffff0c 25%, transparent 25%), linear-gradient(315deg, #ffffff0c 25%, transparent 25%);
+  --tex-size: 30px 30px;
+}
