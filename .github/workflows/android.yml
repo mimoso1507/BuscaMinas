@@ -1,0 +1,57 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar APK firmado
+        env:
+          # versionCode = 100 + número de ejecución: siempre aumenta, así se puede actualizar encima.
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/BuscaMinas-v1.0.${BUILD_NUMBER}.apk"
+          ls -la dist
+
+      - name: Verificar firma
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs dist/*.apk | head -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BuscaMinas-v1.0.${{ github.run_number }}
+          path: dist/*.apk
+
+      - name: Publicar versión (solo rama main)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: BuscaMinas v1.0.${{ github.run_number }}
+          files: dist/*.apk
+          make_latest: true
+          body: |
+            Descarga el archivo `.apk` de abajo e instálalo en tu Android.
+            Si ya tienes una versión anterior, se instala encima (actualiza) sin perder tus puntajes.

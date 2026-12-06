@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Número de compilación: en GitHub Actions es el número de ejecución (siempre aumenta),
+// así cada APK nuevo tiene un versionCode mayor y se instala encima del anterior.
+def buildNumber = (System.getenv("BUILD_NUMBER") ?: "1").toInteger()
+
+android {
+    namespace 'com.mimoso1507.buscaminas'
+    compileSdk 35
+
+    defaultConfig {
+        // ¡NO CAMBIAR! Si cambia, Android lo trata como otra app y no se puede actualizar.
+        applicationId 'com.mimoso1507.buscaminas'
+        minSdk 26
+        targetSdk 35
+        versionCode 100 + buildNumber
+        versionName "1.0.${buildNumber}"
+    }
+
+    // Firma fija guardada en el repositorio: todas las versiones se firman con la MISMA llave,
+    // requisito de Android para instalar una versión nueva encima de la anterior.
+    // ¡NO BORRAR NI REGENERAR app/buscaminas-release.jks!
+    signingConfigs {
+        release {
+            storeFile file('buscaminas-release.jks')
+            storePassword 'bm-91ed9d7fd0107d5b'
+            keyAlias 'buscaminas'
+            keyPassword 'bm-91ed9d7fd0107d5b'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
