@@ -8,8 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>BuscaMinas</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
 </head>
 <body>
 
@@ -20,6 +23,7 @@
     <button class="big" id="btn-menu-single">👤 Un jugador</button>
     <button class="big" id="btn-menu-host">👥 Multijugador (anfitrión)</button>
     <button class="big alt" id="btn-menu-scores">🏆 Puntajes</button>
+    <button class="big alt" id="btn-menu-themes">🎨 Temas</button>
     <div class="muted small" id="app-version"></div>
   </div>
 </section>
@@ -52,7 +56,11 @@
       <label>Tu nombre <input type="text" id="j-name" maxlength="20" placeholder="Escribe tu nombre" autocomplete="nickname"></label>
     </div>
     <button class="big" id="btn-join">Unirse</button>
-    <button class="alt" id="btn-join-scores">🏆 Mis puntajes</button>
+    <div class="row-gap">
+      <button class="alt" id="btn-join-scores">🏆 Puntajes</button>
+      <button class="alt" id="btn-join-themes">🎨 Temas</button>
+      <button class="alt hide" id="btn-install">📲 Instalar</button>
+    </div>
     <div class="muted small" id="join-status"></div>
   </div>
 </section>
@@ -65,6 +73,10 @@
       <div class="muted small">Los demás jugadores deben abrir en su navegador (misma red Wi-Fi):</div>
       <div id="host-addrs" class="addr"></div>
       <div class="muted small" id="host-mdns-note"></div>
+      <div class="port-row">
+        <label>Puerto <input type="number" id="h-port" min="1024" max="65535" inputmode="numeric"></label>
+        <button class="alt" id="btn-port">Cambiar puerto</button>
+      </div>
     </div>
 
     <div id="host-config" class="card hide">
@@ -154,6 +166,12 @@
     <button class="big hide" id="btn-new-round">↻ Nueva partida</button>
     <div class="muted small center" id="res-wait">Esperando al anfitrión para la siguiente partida…</div>
   </div>
+</section>
+
+<!-- ======================= TEMAS ======================= -->
+<section id="scr-themes" class="screen">
+  <header class="bar"><button class="icon" data-themes-back>←</button><h2>Temas</h2></header>
+  <div class="scroll"><div id="themes-grid" class="themes-grid"></div></div>
 </section>
 
 <!-- ======================= PUNTAJES ======================= -->

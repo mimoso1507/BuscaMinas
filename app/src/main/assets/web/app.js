@@ -252,9 +252,11 @@ const Multi = {
 
   // ---------------- anfitrión (app)
   async hostStart() {
+    const wanted = Store.get('bm_port', 8080);
     let info;
-    try { info = JSON.parse(BM.startServer()); } catch (e) { info = { ok: false, error: String(e) }; }
+    try { info = JSON.parse(BM.startServer(wanted, false)); } catch (e) { info = { ok: false, error: String(e) }; }
     if (!info.ok) { toast('No se pudo iniciar el servidor: ' + (info.error || '')); return; }
+    if (info.port !== wanted) toast(`El puerto ${wanted} está ocupado; se usa el ${info.port}`, 4000);
     this.hostInfo = info;
     try { BM.keepScreenOn(true); } catch (e) {}
     if (!Store.get('bm_name')) Store.set('bm_name', 'Anfitrión');
@@ -271,9 +273,28 @@ const Multi = {
     if (i.mdns) lines.push(`<div class="small">o ${esc(i.mdns)}:${i.port}</div>`);
     if (!ips.length) lines.unshift('<div class="small">⚠ No hay Wi-Fi. Conéctate a una red o activa el punto de acceso.</div>');
     $('#host-addrs').innerHTML = lines.join('');
+    if (document.activeElement !== $('#h-port')) $('#h-port').value = i.port;
     $('#host-mdns-note').textContent = i.mdns
       ? 'El nombre buscaminas.local funciona en iPhone, Mac y PC; en Android usa la IP.'
       : '';
+  },
+  async changePort() {
+    const port = parseInt($('#h-port').value, 10);
+    if (!(port >= 1024 && port <= 65535)) { toast('Puerto inválido: usa un número entre 1024 y 65535'); return; }
+    if (this.hostInfo && port === this.hostInfo.port) { Store.set('bm_port', port); toast('Ese ya es el puerto actual'); return; }
+    const s = this.st();
+    if (s && s.phase !== 'lobby' && s.phase !== 'finished') { toast('Cambia el puerto cuando no haya una partida en curso'); return; }
+    const others = ((s && s.players) || []).filter((p) => !p.host && p.connected).length;
+    if (others && !await confirmBox(`Hay ${others} jugador(es) conectados. Tendrán que entrar con la nueva dirección. ¿Cambiar el puerto?`, 'Cambiar')) return;
+    let info;
+    try { info = JSON.parse(BM.startServer(port, true)); } catch (e) { info = { ok: false, error: String(e) }; }
+    if (!info.ok) { toast(info.error || 'No se pudo usar ese puerto', 4000); $('#h-port').value = this.hostInfo.port; return; }
+    Store.set('bm_port', port);
+    this.hostInfo = info;
+    Net.close();
+    Net.connect(`ws://127.0.0.1:${info.port}/ws`, info.token);
+    this.renderHostInfo();
+    toast(`Sala abierta en el puerto ${info.port}`);
   },
   async hostClose() {
     if (!await confirmBox('¿Cerrar la sala? Todos los jugadores se desconectarán.', 'Cerrar sala')) return;
@@ -545,6 +566,8 @@ $('#btn-abandon').onclick = async () => { if (await confirmBox('¿Abandonar la p
 $('#btn-surrender').onclick = () => Multi.surrender();
 $('#btn-new-round').onclick = () => Net.send({ t: 'lobby' });
 $('#btn-close-room').onclick = () => Multi.hostClose();
+$('#btn-port').onclick = () => Multi.changePort();
+$('#h-port').addEventListener('keydown', (e) => { if (e.key === 'Enter') Multi.changePort(); });
 $('#lobby-players').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-kick]'); if (!b) return;
   if (await confirmBox('¿Sacar a este jugador de la sala?', 'Sacar')) Net.send({ t: 'kick', id: b.dataset.kick });
@@ -582,10 +605,71 @@ window.onAndroidBack = () => {
   if (maxOn) { setMax(false); return true; }
   if (currentScreen === 'scr-menu') return false;
   const scr = document.getElementById(currentScreen);
-  const btn = scr && (scr.querySelector('[data-back],[data-leave]') || (currentScreen === 'scr-game' && $('#btn-game-back')));
+  const btn = scr && (scr.querySelector('[data-back],[data-leave],[data-themes-back]') || (currentScreen === 'scr-game' && $('#btn-game-back')));
   if (btn) btn.click(); else home();
   return true;
 };
+
+// ------------------------------------------------------------ temas
+const THEMES = [
+  ['clasico', 'Clásico'], ['retro', 'Gris retro'], ['bosque', 'Bosque'], ['oceano', 'Océano'],
+  ['atardecer', 'Atardecer'], ['neon', 'Neón'], ['dulce', 'Dulce'], ['madera', 'Madera'],
+  ['desierto', 'Desierto'], ['hielo', 'Hielo'], ['lava', 'Lava'], ['espacio', 'Espacio'],
+  ['menta', 'Menta'], ['cuaderno', 'Cuaderno'], ['terminal', 'Terminal'], ['uva', 'Uva'],
+];
+function applyTheme(id) {
+  if (!THEMES.some((t) => t[0] === id)) id = 'clasico';
+  document.body.dataset.theme = id;
+  const bg = getComputedStyle(document.body).getPropertyValue('--panel').trim();
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta && bg) meta.setAttribute('content', bg);
+}
+let themesReturn = null;
+function openThemes() {
+  themesReturn = currentScreen;
+  const cur = document.body.dataset.theme;
+  $('#themes-grid').innerHTML = THEMES.map(([id, name]) =>
+    `<div class="swatch ${id === cur ? 'sel' : ''}" data-theme="${id}" data-pick="${id}">
+       <div class="sw-name">${esc(name)}</div>
+       <div class="sw-cells">${['', 'open n1', 'open n2', 'flag', 'open', 'open n3', '', 'open n4'].map((c, k) =>
+         `<div class="cell ${c}">${c.includes(' n') ? c.slice(-1) : ''}</div>`).join('')}</div>
+       <div class="sw-btn"></div></div>`).join('');
+  show('scr-themes');
+}
+$('#themes-grid').addEventListener('click', (e) => {
+  const sw = e.target.closest('[data-pick]'); if (!sw) return;
+  Store.set('bm_theme', sw.dataset.pick); applyTheme(sw.dataset.pick);
+  $$('#themes-grid .swatch').forEach((x) => x.classList.toggle('sel', x === sw));
+});
+$('[data-themes-back]').onclick = () => show(themesReturn || (IS_APP ? 'scr-menu' : 'scr-join'));
+$('#btn-menu-themes').onclick = openThemes;
+$('#btn-join-themes').onclick = openThemes;
+
+// ------------------------------------------------------------ instalar (navegador)
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => { $('#btn-install').classList.add('hide'); toast('¡Instalado!'); });
+async function doInstall() {
+  if (installEvt) {
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch (e) {}
+    installEvt = null;
+    return;
+  }
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+  const android = /Android/i.test(ua);
+  let steps;
+  if (ios) steps = ['Abre esta página en <b>Safari</b>.', 'Toca el botón <b>Compartir</b> (cuadro con flecha ↑).', 'Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.'];
+  else if (android) steps = ['Toca el menú <b>⋮</b> del navegador (arriba a la derecha).', 'Elige <b>Agregar a la pantalla principal</b> (o <b>Instalar app</b>).', 'Confirma con <b>Agregar</b>.'];
+  else steps = ['En Chrome/Edge: menú <b>⋮</b> → <b>Guardar y compartir</b> → <b>Crear acceso directo</b> (marca "Abrir como ventana").', 'En Safari (Mac): menú <b>Archivo</b> → <b>Agregar al Dock</b>.'];
+  await modal(`<b>Instalar BuscaMinas</b><ol class="steps">${steps.map((x) => `<li>${x}</li>`).join('')}</ol>
+    <div class="muted small">Se crea un acceso directo a <b>${esc(location.host)}</b>. Si el anfitrión cambia de red o de IP, habrá que entrar con la nueva dirección.</div>`,
+    [{ label: 'Entendido', value: true }]);
+}
+$('#btn-install').onclick = doInstall;
+if (!IS_APP && !isStandalone()) $('#btn-install').classList.remove('hide');
+if (!IS_APP && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // ------------------------------------------------------------ puntajes
 let scoresTab = 'single';
@@ -644,6 +728,7 @@ setInterval(() => {
 
 // ------------------------------------------------------------ inicio
 (function init() {
+  applyTheme(Store.get('bm_theme', 'clasico'));
   if (IS_APP) {
     try { $('#app-version').textContent = 'Versión ' + BM.version(); } catch (e) {}
     show('scr-menu');
