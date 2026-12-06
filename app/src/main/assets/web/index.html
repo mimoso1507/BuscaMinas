@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b2333">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BuscaMinas</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================= MENÚ (solo app) ======================= -->
+<section id="scr-menu" class="screen">
+  <div class="center-col">
+    <div class="logo">💣 BuscaMinas</div>
+    <button class="big" id="btn-menu-single">👤 Un jugador</button>
+    <button class="big" id="btn-menu-host">👥 Multijugador (anfitrión)</button>
+    <button class="big alt" id="btn-menu-scores">🏆 Puntajes</button>
+    <div class="muted small" id="app-version"></div>
+  </div>
+</section>
+
+<!-- ======================= UN JUGADOR: configuración ======================= -->
+<section id="scr-single" class="screen">
+  <header class="bar"><button class="icon" data-back>←</button><h2>Un jugador</h2></header>
+  <div class="center-col">
+    <div class="presets">
+      <button data-preset="9,9,10">Fácil<br><small>9×9 · 10</small></button>
+      <button data-preset="16,16,40">Medio<br><small>16×16 · 40</small></button>
+      <button data-preset="30,16,99">Difícil<br><small>30×16 · 99</small></button>
+    </div>
+    <div class="form">
+      <label>Filas <input type="number" id="s-rows" min="5" max="60" value="9" inputmode="numeric"></label>
+      <label>Columnas <input type="number" id="s-cols" min="5" max="60" value="9" inputmode="numeric"></label>
+      <label>Minas <input type="number" id="s-mines" min="1" value="10" inputmode="numeric"></label>
+      <div class="muted small" id="s-density"></div>
+    </div>
+    <button class="big" id="btn-single-play">▶ Jugar</button>
+  </div>
+</section>
+
+<!-- ======================= UNIRSE (navegador) ======================= -->
+<section id="scr-join" class="screen">
+  <div class="center-col">
+    <div class="logo">💣 BuscaMinas</div>
+    <p class="muted">Partida multijugador en la red local</p>
+    <div class="form">
+      <label>Tu nombre <input type="text" id="j-name" maxlength="20" placeholder="Escribe tu nombre" autocomplete="nickname"></label>
+    </div>
+    <button class="big" id="btn-join">Unirse</button>
+    <button class="alt" id="btn-join-scores">🏆 Mis puntajes</button>
+    <div class="muted small" id="join-status"></div>
+  </div>
+</section>
+
+<!-- ======================= SALA DE ESPERA ======================= -->
+<section id="scr-lobby" class="screen">
+  <header class="bar"><button class="icon" data-leave>←</button><h2>Sala de espera</h2><span class="conn-dot" id="conn-dot"></span></header>
+  <div class="scroll">
+    <div id="host-info" class="card hide">
+      <div class="muted small">Los demás jugadores deben abrir en su navegador (misma red Wi-Fi):</div>
+      <div id="host-addrs" class="addr"></div>
+      <div class="muted small" id="host-mdns-note"></div>
+    </div>
+
+    <div id="host-config" class="card hide">
+      <h3>Configuración de la partida</h3>
+      <div class="presets small-presets">
+        <button data-mpreset="9,9,10">9×9</button>
+        <button data-mpreset="16,16,40">16×16</button>
+        <button data-mpreset="30,16,99">30×16</button>
+      </div>
+      <div class="form grid2">
+        <label>Filas <input type="number" id="m-rows" min="5" max="60" value="16" inputmode="numeric"></label>
+        <label>Columnas <input type="number" id="m-cols" min="5" max="60" value="16" inputmode="numeric"></label>
+        <label>Minas <input type="number" id="m-mines" min="1" value="40" inputmode="numeric"></label>
+        <label>Modo
+          <select id="m-mode">
+            <option value="cuenta">Cuenta regresiva</option>
+            <option value="libre">Libre</option>
+            <option value="estresado">Estresado</option>
+          </select>
+        </label>
+        <label id="m-cd-wrap">Tiempo tras el 1.º (mm:ss)
+          <input type="text" id="m-countdown" value="01:00" placeholder="mm:ss o libre" inputmode="text">
+        </label>
+        <label class="check"><input type="checkbox" id="m-hostplays" checked> Yo también juego</label>
+      </div>
+      <div class="muted small" id="m-mode-help"></div>
+      <button class="big" id="btn-start">▶ Iniciar partida</button>
+    </div>
+
+    <div id="client-config" class="card hide">
+      <div id="client-config-text"></div>
+      <div class="muted small">Esperando a que el anfitrión inicie la partida…</div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <h3>Jugadores (<span id="lobby-count">0</span>)</h3>
+        <button class="small-btn alt" id="btn-rename">✏ Cambiar nombre</button>
+      </div>
+      <ul id="lobby-players" class="players"></ul>
+    </div>
+    <div id="lobby-notice" class="notice hide"></div>
+    <button class="alt danger hide" id="btn-close-room">Cerrar sala</button>
+  </div>
+</section>
+
+<!-- ======================= JUEGO ======================= -->
+<section id="scr-game" class="screen">
+  <header class="bar game-bar">
+    <button class="icon" id="btn-game-back" title="Salir">←</button>
+    <div class="stat" title="Minas restantes">💣 <span id="g-mines">0</span></div>
+    <div class="stat timer" title="Tiempo">⏱ <span id="g-time">0:00.0</span></div>
+    <div class="stat cd hide" id="g-cd-wrap" title="Tiempo restante">⏳ <span id="g-cd">0:00</span></div>
+    <div class="spacer"></div>
+    <button class="icon" id="btn-flagmode" title="Modo bandera">⛏</button>
+    <button class="icon" id="btn-zoom-out" title="Alejar">−</button>
+    <button class="icon" id="btn-zoom-in" title="Acercar">+</button>
+    <button class="icon" id="btn-max" title="Maximizar">⛶</button>
+  </header>
+  <div id="g-players" class="g-players hide"></div>
+  <div id="host-controls" class="host-controls hide">
+    <button id="btn-pause">⏸ Pausar</button>
+    <button id="btn-resume" class="hide">▶ Seguir</button>
+    <button id="btn-abandon" class="danger">✖ Abandonar partida</button>
+  </div>
+  <div id="board-wrap" class="board-wrap">
+    <div id="board" class="board"></div>
+    <div id="pause-overlay" class="overlay hide"><div>⏸<br>Pausa</div></div>
+  </div>
+  <div class="game-foot">
+    <div id="g-msg" class="g-msg"></div>
+    <button id="btn-surrender" class="danger hide">🏳 Rendirse</button>
+    <button id="btn-single-again" class="hide">↻ Otra vez</button>
+  </div>
+  <button id="btn-unmax" class="unmax hide" title="Salir de maximizar">⤡</button>
+</section>
+
+<!-- ======================= RESULTADOS ======================= -->
+<section id="scr-results" class="screen">
+  <header class="bar"><button class="icon" data-leave>←</button><h2>Resultados</h2></header>
+  <div class="scroll">
+    <div class="card">
+      <div id="res-config" class="muted small"></div>
+      <table class="ranking"><thead><tr><th>#</th><th>Jugador</th><th>Resultado</th><th>Tiempo</th></tr></thead>
+        <tbody id="res-body"></tbody></table>
+    </div>
+    <button class="big hide" id="btn-new-round">↻ Nueva partida</button>
+    <div class="muted small center" id="res-wait">Esperando al anfitrión para la siguiente partida…</div>
+  </div>
+</section>
+
+<!-- ======================= PUNTAJES ======================= -->
+<section id="scr-scores" class="screen">
+  <header class="bar"><button class="icon" data-back>←</button><h2>Puntajes</h2></header>
+  <div class="tabs">
+    <button data-tab="single" class="active">Un jugador</button>
+    <button data-tab="multi">Multijugador</button>
+  </div>
+  <div class="scroll" id="scores-body"></div>
+  <div class="center"><button class="alt danger small-btn" id="btn-clear-scores">Borrar puntajes</button></div>
+</section>
+
+<div id="toast" class="toast hide"></div>
+<div id="modal" class="modal hide"><div class="modal-box"><div id="modal-text"></div><div id="modal-btns"></div></div></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
